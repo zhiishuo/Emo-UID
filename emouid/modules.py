@@ -624,7 +624,8 @@ class PrototypeGramUnity(nn.Module):
         }
         logits = self._gram_volume_logits(normalized)
         targets = torch.arange(logits.shape[0], device=logits.device)
-        gram_loss = 0.5 * (
+        # Eq. (7) sums the two batch-mean directional losses.
+        gram_loss = (
             F.cross_entropy(logits, targets) + F.cross_entropy(logits.transpose(0, 1), targets)
         )
         ordinal_target = soft_ordinal_target(
