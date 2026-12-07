@@ -16,6 +16,18 @@ class GramObjectiveTest(unittest.TestCase):
     def loss(self):
         return self.module(self.x, torch.zeros(4), update_prototypes=False)['gram']
 
+    def test_prototype_ema_with_empty_and_nonempty_assignments(self):
+        m = self.module
+        m.epsilon = 0.01
+        old = m.prototypes.clone()
+        q = torch.softmax(self.x['language'][:, :3], dim=1)
+        assignments = torch.zeros_like(q, dtype=torch.long)
+        means = torch.stack(list(self.x.values())).mean(0)
+        centroids = q.T @ means / (q.sum(0)[:, None] + m.epsilon)
+        m._update_prototypes(self.x, q, assignments)
+        torch.testing.assert_close(m.prototypes[:, 0], 0.9 * old[:, 0] + 0.1 * centroids)
+        torch.testing.assert_close(m.prototypes[:, 1], 0.9 * old[:, 1])
+
     def test_coincident_pairs(self):
         self.x['vision'] = self.x['acoustic'].clone()
         self.assertAlmostEqual(self.loss().item(), 2 * math.log(4), places=10)

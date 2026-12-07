@@ -604,9 +604,7 @@ class PrototypeGramUnity(nn.Module):
                 assigned = nearest_indices[:, anchor_index] == prototype_index
                 weights = ordinal_target[:, anchor_index] * assigned.to(ordinal_target.dtype)
                 denominator = weights.sum()
-                if denominator.item() <= self.epsilon:
-                    continue
-                centroid = (weights.unsqueeze(-1) * shared_mean).sum(dim=0) / denominator
+                centroid = (weights.unsqueeze(-1) * shared_mean).sum(dim=0) / (denominator + self.epsilon)
                 self.prototypes[anchor_index, prototype_index].mul_(self.prototype_momentum)
                 self.prototypes[anchor_index, prototype_index].add_(
                     centroid, alpha=1.0 - self.prototype_momentum

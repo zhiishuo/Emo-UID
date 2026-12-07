@@ -2,9 +2,7 @@
 
 This repository provides the manuscript-aligned reference implementation of
 **Emotion Unity in Diversity (Emo-UID)** for multimodal sentiment analysis.
-The release is intentionally focused on the model architecture and its complete
-training objective. Historical experiment runners, inactive knowledge-
-distillation paths, datasets, checkpoints, and plotting utilities are excluded.
+The model and training objective are in `emouid/`; independent baselines are in [independent_baselines/](independent_baselines/).
 
 ## Implemented architecture
 
@@ -25,14 +23,7 @@ The code follows the final method in the paper, in computational order:
 
    `L_total = L_task + lambda_f L_fac + lambda_p L_PGU + lambda_d L_DC`.
 
-The modality-specific DC heads are auxiliary ordinal evidence estimators. They
-are supervised by the sample-level soft ordinal target and must not be
-interpreted as classifiers trained with official unimodal sentiment labels.
-
-There is no teacher network or knowledge-distillation objective in this code.
-The Transformer enhancement topology follows DMD, while DMD-specific
-distillation heads, flattened auxiliary predictors, and ensemble projections
-are not part of Emo-UID.
+The DC heads estimate modality-specific ordinal evidence under shared sample-level supervision.
 
 ## Installation
 
@@ -86,8 +77,6 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for the equation-level mapping, tensor
 semantics, and implementation invariants used to audit manuscript-code
 consistency.
 
-## Scope
-
 ## Discrepancy evaluation resources
 
 The [discrepancy evaluation directory](discrepancy_evaluation/) provides
@@ -97,7 +86,4 @@ CH-SIMS, CH-SIMS v2.0, CMU-MOSI and CMU-MOSEI. See
 coverage. Aggregate results are not sample-level group assignments; historical
 Fig. 3 membership maps and exact bin settings are not included in this release.
 
-This is a compact architectural release. Data acquisition and preprocessing
-must follow the licenses and official pipelines of the four benchmarks. Fixed
-discrepancy bins used for cross-model analysis are an evaluation protocol and
-are intentionally separate from the model-internal reliability discrepancy.
+The evaluation groups are distinct from the consensus-relative discrepancy used by the model's gate.
