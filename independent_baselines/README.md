@@ -2,13 +2,9 @@
 
 These are our paper-guided implementations, not official author code or verified reproductions of the published performance. They are released to document the implementation attempts discussed in the Emo-UID response.
 
-## Scope and outcome
+## Scope
 
-- MISR: five-seed MOSI and MOSEI evaluations completed, but published performance was not recovered. MAE (mean +/- sample standard deviation) was 1.064044 +/- 0.344179 on MOSI and 0.548746 +/- 0.003606 on MOSEI. All five seeds, including unfavorable runs, are retained in the aggregate.
-- TriagedMSA: validation diagnostics did not recover effective learning. No formal five-seed test comparison is claimed.
-- These outcomes concern these independent implementations, not the effectiveness of the original methods. No matched superiority claim for Emo-UID is supported by this release.
-
-This directory contains the model cores, APD lifecycle, training and evaluation runner, tests, and protocol notes. The run outcomes above describe the documented experiments. The code revision and configurations used for the separate author-run five-seed comparison have not been identified.
+This directory contains the model cores, APD lifecycle, training and evaluation runner, tests, and protocol notes. It does not list benchmark results. The bundled cores and example configurations are an implementation snapshot; the exact code revision and configurations of the five-seed runs reported in the Emo-UID response are not included here.
 
 ## Sources
 
@@ -44,7 +40,7 @@ starting points. Each has `_example_only: true`; the runner refuses to execute
 it until that flag is removed after review. Copy to an ignored `*.local.json`,
 replace the data path/hash and local BERT directory, and declare your protocol.
 Relative paths resolve from the working directory, not the config file's directory.
-No example is claimed to regenerate the five-seed summary above.
+No example is claimed to regenerate reported benchmark results.
 
 Paper-listed values are taken from the historical protocol records. Seed 1111
 is only an illustrative single seed (not a recovered five-seed list). Validation
