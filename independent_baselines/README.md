@@ -8,7 +8,7 @@ These are our paper-guided implementations, not official author code or verified
 - TriagedMSA: validation diagnostics did not recover effective learning. No formal five-seed test comparison is claimed.
 - These outcomes concern these independent implementations, not the effectiveness of the original methods. No matched superiority claim for Emo-UID is supported by this release.
 
-The model cores, APD lifecycle, training/evaluation runner, engineering tests, source-to-equation maps and protocol notes are included. METHOD_MAP and FULL_TRAIN_PROTOCOL files are historical implementation/protocol records; their original execution-status fields are not current run summaries. This README states the terminal outcome. The bundled cores are the initial independent implementation snapshot; subsequent optimization diagnostics are not represented as an official training protocol or as a successful reproduction. The summary above is an experiment record, not a guarantee that these default settings reproduce it.
+This directory contains the model cores, APD lifecycle, training and evaluation runner, tests, and protocol notes. The run outcomes above describe the documented experiments. The code revision and configurations used for the separate author-run five-seed comparison have not been identified.
 
 ## Sources
 
