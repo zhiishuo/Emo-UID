@@ -5,8 +5,7 @@
 > bundled core; `lifecycle.py` and `../train_full.py` now provide the APD lifecycle
 > and BERT training integration described as parent work below. The current core
 > plus lifecycle suite has 17 tests (the initial core-only suite had nine).
-> See `../README.md`: validation diagnostics failed to recover effective learning;
-> no formal five-seed test comparison or successful reproduction is claimed.
+> See `../README.md` for scope and example configurations.
 
 ## Status and evidence boundary
 

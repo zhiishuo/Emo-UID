@@ -4,8 +4,8 @@
 > The equation/API map still describes the bundled core. The package now includes
 > a BERT wrapper and training runner in `../train_full.py`; the old statements
 > about missing integration are not current package status. See `../README.md`
-> for terminal outcomes and clearly marked example configurations. No successful
-> reproduction is claimed, and this core is not the full later diagnostic lineage.
+> for scope and clearly marked example configurations. This core is not the full
+> later diagnostic lineage.
 
 ## Scope and evidence boundary
 
