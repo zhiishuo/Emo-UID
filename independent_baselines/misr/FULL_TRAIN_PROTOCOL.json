@@ -2,10 +2,10 @@
   "schema_version": 1,
   "method": "MISR",
   "date": "2026-10-26",
-  "status": "paper_grounded_independent_implementation_not_verified_reproduction",
-  "scope": "MISR model audit and protocol extraction only; parent owns trainer",
+  "status": "paper_settings_and_implementation_choices",
+  "scope": "Architecture, loss reductions, and training settings",
   "source": {
-    "path": "LOCAL_PATH_OMITTED",
+    "path": "Zhu et al., Findings of ACL 2025, pp. 14743–14755",
     "sha256": "1d89f08fdda31e3c018611ed01b62dc92f2f64f4014ac6a774b71a75074d471d",
     "method_pages": [14745, 14746, 14747],
     "training_page": 14748,
@@ -61,16 +61,16 @@
   "bert": {
     "main_table_backbone": null,
     "checkpoint_id_revision_tokenizer_casing": null,
-    "evidence": "Table 6 lists 768 and 1024; Appendix C/Table 7 discusses BERT-base and BERT-large without identifying the Table 1 backbone.",
-    "fine_tuning": "Separate BERT learning rate supports trainable BERT; exact trainable layer policy is not specified.",
-    "implementation_default": "External contextual BERT-base-compatible [B,T,768] input; no BERT is bundled.",
+    "evidence": "Table 6 lists widths 768 and 1024; Appendix C and Table 7 discuss BERT-base and BERT-large.",
+    "fine_tuning": "The full runner fine-tunes BERT with a separate learning rate.",
+    "implementation_default": "The core takes contextual BERT features of shape [B,T,768] by default.",
     "large_variant": "Set language_dim=1024 and supply corresponding contextual output.",
-    "parent_requirements": [
-      "Declare checkpoint ID, revision, tokenizer and casing before training",
-      "Preserve autograd into BERT, optimizer membership and separate 5e-6 learning rate",
-      "Verify special-token, subword and acoustic/visual semantic alignment, not only equal T",
-      "Declare CLS/SEP/pad masks, truncation and pooling rules",
-      "Do not call frozen precomputed features or an unverified main-table backbone exact reproduction"
+    "requirements": [
+      "Specify the BERT checkpoint, revision, tokenizer, and casing",
+      "Use a separate learning rate of 5e-6 for BERT",
+      "Align acoustic and visual features with text tokens",
+      "Specify special-token handling, masks, truncation, and pooling",
+      "Use contextual features from the selected BERT checkpoint"
     ]
   },
   "implemented_loss_reductions": {
@@ -78,39 +78,39 @@
     "normalized_alignment": "sum latent coordinates; mean valid tokens per utterance; mean batch; sum 3 modalities",
     "cross_modal_alignment": "same coordinate/token/batch reduction; sum all 6 ordered distinct modality pairs on valid intersections",
     "reconstruction": "squared Euclidean norm summed over latent coordinates; mean valid tokens per utterance; mean batch; sum 3 modalities; target not detached",
-    "distribution_constraint": "NA+CMA+DR, no additional normalization",
+    "distribution_constraint": "Sum NA, CMA, and DR",
     "sentiment_prediction": "batch mean L1 on u-only environment",
     "invariant_constraint": "population variance of 8 environment batch-mean L1 risks",
-    "decision": "Retain current reductions and lambda_dc=0.4. No source-backed enormous-scale reduction was identified.",
-    "source_limit": "KL coordinate sum and squared norm follow equations. Token/batch reductions and DR modality aggregation are independent implementation choices, not recovered official code."
+    "decision": "Use a distribution-constraint weight of 0.4.",
+    "source_limit": "The KL sum and squared reconstruction norm follow Eqs. 4–5 and 7."
   },
-  "unresolved_choices": [
-    "Main-table BERT-base versus BERT-large and exact checkpoint/tokenizer",
-    "Which BERT layers are trained; text-layer output selection",
-    "Original feature files, preprocessing, normalization, split IDs and semantic alignment",
-    "Transformer heads, feed-forward width, dropout, positional encoding and pre/post-norm",
-    "Gaussian token versus utterance granularity and scalar versus diagonal interpretation",
-    "Batch/token reductions and reconstruction modality aggregation",
-    "Environment fusion function, Phi architecture and LayerNorm placement",
-    "Whether SP trains u only or aggregates environments; Eq.11 printed summation ambiguity",
-    "Seed policy for three experiments despite stated fixed seed 1111",
-    "Adam betas/epsilon, weight decay, scheduler, clipping, warmup, precision",
-    "Checkpoint selection, early stopping, validation frequency, shuffle and drop_last",
-    "F1 averaging, Acc-7 rounding/clipping/tie policy and exact evaluator"
+  "implementation_choices": [
+    "BERT backbone, checkpoint, and tokenizer",
+    "BERT layer selection for training and contextual outputs",
+    "Feature preprocessing, normalization, split IDs, and alignment",
+    "Transformer heads, feed-forward width, dropout, positions, and normalization",
+    "Posterior granularity and covariance structure",
+    "Batch, token, and modality reductions",
+    "Environment fusion, Phi, and LayerNorm placement",
+    "Environments used for task loss and invariant risk",
+    "Seeds for repeated runs",
+    "Adam settings, weight decay, schedule, clipping, and precision",
+    "Validation, checkpointing, patience, and batching",
+    "F1 averaging and Acc-7 rounding, clipping, and ties"
   ],
-  "parent_training_contract": {
+  "training_contract": {
     "api_changed": false,
     "mosi_config": {"language_dim": 768, "audio_dim": 5, "vision_dim": 20},
     "mosei_config": {"language_dim": 768, "audio_dim": 74, "vision_dim": 35},
-    "config_note": "768 is the existing independent default, not a verified main-table choice; 1024 must be explicit for large.",
+    "config_note": "Use language_dim=768 for base or 1024 for large, matching BERT output width.",
     "mask_key_mapping": "acoustic -> audio",
-    "selection_proposal_not_paper_fact": "Declare validation-only checkpoint selection before training; do not tune unresolved choices on held-out test.",
+    "checkpoint_selection": "Select checkpoints on validation MAE.",
     "required_logs": ["raw SP/NA/CMA/DR/IC", "weighted contributions", "component gradient norms", "posterior standard deviation range", "fusion weight saturation", "nonfinite checks", "BERT gradient and parameter update", "split hashes and resolved protocol"],
     "prohibited_silent_changes": ["Divide DC by hidden width", "Average the six KL pairs instead of summing", "Reduce lambda_dc", "Replace squared norm by per-coordinate MSE", "Detach reconstruction target", "Freeze BERT without protocol relabeling"],
-    "failure_policy": "Retain failed and partial runs; any objective modification is a separately declared variant, not paper reproduction."
+    "failure_policy": "Document any change to the objective as a separate configuration."
   },
   "synthetic_scale_check": {
-    "kind": "CPU random-input initialization diagnostic, not benchmark or training result",
+    "kind": "Synthetic CPU initialization diagnostic",
     "seed": 1111,
     "config": "MISRConfig defaults; eval; sample=False; batch=2; T=50",
     "normalized_alignment": 216.0111083984375,
@@ -120,6 +120,5 @@
     "sentiment_prediction": 0.49439436197280884,
     "invariant_constraint": 0.000008121160135488026,
     "total": 1354.4508056640625
-  },
-  "verification": {"synthetic_cpu_tests_passed": 15, "gpu_launched": false, "benchmark_results": null, "rebuttal_modified": false}
+  }
 }

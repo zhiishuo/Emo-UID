@@ -1,4 +1,4 @@
-"""Bounded real-data admission only; never evaluates the test split or reports a ranking."""
+"""Run a small CUDA training and validation check on aligned MOSEI features."""
 import argparse
 import gc
 import gzip
@@ -45,10 +45,10 @@ def main():
     p.add_argument('--steps',type=int,default=2)
     args=p.parse_args()
     if not 1<=args.steps<=2 or not 2<=args.batch_size<=8:
-        raise ValueError('Engineering admission is limited to two batches of at most eight')
+        raise ValueError('Use 1 or 2 steps and a batch size from 2 to 8')
     args.output.mkdir(parents=True,exist_ok=False)
     receipt={'stage':'real_data_engineering_smoke','scientific_benchmark_result':False,
-             'dataset':'CMU-MOSEI','reason_for_dataset':'Available verified A100 artifact; no MOSI scientific run is implied',
+             'dataset':'CMU-MOSEI','reason_for_dataset':'CMU-MOSEI feature dimensions',
              'seed':args.seed,'data':str(args.data),'data_sha256':digest(args.data),
              'bert':str(args.bert),'steps':args.steps,'batch_size':args.batch_size,
              'test_evaluated':False,'model_checkpoint_saved':False,'models':{},'status':'started'}
@@ -62,7 +62,7 @@ def main():
     indices=np.random.default_rng(args.seed).permutation(n)[:args.batch_size*args.steps]
     receipt['train_row_indices']=indices.tolist()
     receipt['valid_row_indices']=list(range(args.batch_size))
-    receipt['split_identity']='artifact hash plus row indices; no externally verified discrepancy-bin identity'
+    receipt['split_identity']='Dataset SHA-256 and split row indices'
     device=torch.device('cuda:0')
     torch.cuda.set_per_process_memory_fraction(.20,device)
     receipt['gpu']=torch.cuda.get_device_name(device)
@@ -98,7 +98,7 @@ def main():
                                   {'params':bert.parameters(),'lr':lr_bert}])
             record['learning_rates']={'core':1e-4,'bert':lr_bert}
             record['source_sha256']=digest(Path(__file__).parent/name/'model.py')
-            record['apd_scope']='epoch-1 zero targets only; complete-train reference/target-history lifecycle is not exercised' if name=='triagedmsa' else None
+            record['apd_scope']='Epoch-one APD targets are zero' if name=='triagedmsa' else None
             torch.cuda.reset_peak_memory_stats(device)
             for step in range(args.steps):
                 ids=indices[step*args.batch_size:(step+1)*args.batch_size]

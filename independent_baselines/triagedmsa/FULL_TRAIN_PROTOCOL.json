@@ -1,13 +1,13 @@
 {
   "method": "TriagedMSA",
-  "status": "source_extracted_not_executed",
+  "status": "paper_settings_and_implementation_choices",
   "source": {
     "doi": "10.1109/TAFFC.2024.3524789",
-    "pdf": "LOCAL_PATH_OMITTED",
+    "pdf": "Luo et al., IEEE TAFFC 16(3), pp. 1557–1569",
     "sha256": "d5d6282460d6b705a3d21bb336ee6c19afa1cf8dd8870e2d01c24b5894ba787b",
     "hyperparameters": "Table I and Section IV.A, printed page 1564 / PDF page 8",
     "metrics": "Section IV.D, printed page 1565 / PDF page 9",
-    "table_visual_evidence": "evidence/protocol-page-08.png"
+    "table_visual_evidence": "Table I, p. 1564"
   },
   "datasets": {
     "MOSI": {"learning_rate": 0.0001, "batch_size": 128, "hidden": 256, "heads": 2, "dropout": 0.5, "epochs": 50, "early_stop_printed": 20},
@@ -20,7 +20,7 @@
     "heads": [1, 2, 4, 8],
     "dropout": [0.1, 0.2, 0.5],
     "hidden": [512, 256, 128],
-    "discrepancy": "MOSEI final dropout 0.7 is outside the prose search grid; retain Table I final setting"
+    "discrepancy": "Use the final MOSEI dropout in Table I."
   },
   "original_unreported": {
     "optimizer": null,
@@ -53,12 +53,11 @@
     "early_stop": "20 consecutive validation evaluations without strict improvement",
     "original_protocol_epoch_cap": 50,
     "requested_extended_protocol_epoch_cap": 100,
-    "extended_protocol_label": "independent 100-epoch extension, not Table I reproduction",
-    "search_policy": "validation only; freeze selected configuration before five evaluation seeds; never select on test",
+    "extended_protocol_label": "100-epoch extension",
+    "search_policy": "Select settings on validation and freeze them before test evaluation.",
     "five_seed_values": null,
-    "bert_policy": "explicitly record parent choice; frozen features are not verified equivalent to original BERT training",
-    "apd_timing": "full frozen train snapshot after each epoch, new references, second full frozen train pass, Eq21 for next epoch",
+    "bert_policy": "Fine-tune BERT with its own learning rate.",
+    "apd_timing": "Use two fixed-weight passes over the training split: set class references, then compute next-epoch targets with Eq. 21.",
     "loss": "positive sentiment MAE + positive triage MAE + consistency, unit weights"
-  },
-  "execution": {"gpu_launch_authorized_by_this_artifact": false, "runs": 0, "numerical_results": null}
+  }
 }

@@ -1,4 +1,4 @@
-"""Read-only feature/split admission; never changes benchmark arrays."""
+"""Check feature arrays and split IDs."""
 import argparse
 import gzip
 import json

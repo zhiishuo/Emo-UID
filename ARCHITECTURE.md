@@ -1,8 +1,4 @@
-# Architecture correspondence
-
-This document records the correspondence between the revised manuscript and
-the public implementation. It is intended as an audit map, not as an additional
-method variant.
+# Emo-UID architecture
 
 | Manuscript | Implementation | Role |
 |---|---|---|
@@ -15,7 +11,7 @@ method variant.
 | Eqs. (14)-(16) | `ConsensusPool`, `DiversityClassification` | Common ordinal decision coordinate and auxiliary distributions |
 | Eqs. (17)-(19) | `DiversityClassification` | Pairwise surface, tri-modal volume, and CPS |
 | Eqs. (20)-(23) | `ReliabilityGatedResidualFusion` | Entropy/JSD-conditioned scalar gates and residual fusion |
-| Eqs. (24)-(25) | `EmoUID.forward` | MAE task loss and grouped training objective |
+| Eqs. (24)-(25) | `EmoUID.forward` | MAE task loss; `L_total = L_task + lambda_f L_fac + lambda_p L_PGU + lambda_d L_DC` |
 
 ## Computational order
 
@@ -34,45 +30,18 @@ method variant.
 7. Preserve the direct consensus path and add only gated private residuals.
 8. Optimize the regression task and the three grouped auxiliary objectives.
 
-## Reviewer-facing invariants
+## Implementation details
 
-- **No knowledge distillation.** The architecture contains no teacher network,
-  teacher logits, distillation objective, or teacher-student execution path.
-- **No inactive BERT pooling head.** The English language path consumes
-  token-level hidden states, so BERT is instantiated without its unused pooler.
-- **No unimodal-label claim.** The three private heads are auxiliary ordinal
-  evidence estimators supervised by the sample-level target. Their outputs are
-  not official unimodal sentiment predictions.
-- **Private streams remain modality-indexed.** They use separate private
-  encoders, target-specific directed cross-modal attention, and separate memory
-  Transformers. A common ordinal target supplies a shared decision coordinate;
-  it does not make the private representations identical.
-- **The Transformer topology follows DMD.** The implementation contains three
-  independent common-stream stacks, six directed private cross-modal stacks,
-  and three `2d` memory stacks. DMD-specific distillation and prediction heads
-  are not registered in Emo-UID.
-- **Fusion is asymmetric.** Consensus is the direct path. Private features enter
-  prediction only as modality-specific, reliability-weighted residuals.
-- **Discrepancy measures are not conflated.** JSD in the gate is an internal,
-  sample-specific model signal. Fixed DMD-derived bins for MOSI/MOSEI and
-  annotation-derived bins for CH-SIMS/CH-SIMS v2.0 belong to the external
-  cross-model evaluation protocol and are not implemented as model inputs.
-- **Prototype updates are controlled.** The prototype bank is updated by EMA
-  only in training mode and only when labels are available.
+- The BERT encoder uses token-level hidden states and omits the pooling head.
+- The private heads estimate ordinal evidence using sample-level supervision.
+- The gate uses consensus-relative JSD; external evaluation groups are separate.
+- The prototype bank is a buffer updated by EMA in training mode when labels
+  are available.
 
 ## Parameter accounting
 
-`EmoUID.parameter_report()` reports total/trainable parameters and separates the
-language encoder from the Emo-UID core. The report follows the instantiated
-forward graph; legacy KD modules and historical experiment heads are neither
-registered nor counted.
-
-For the CMU-MOSI preset, BERT-base-uncased without its unused pooling head has
-108,891,648 parameters and the complete Emo-UID core has 2,846,906 parameters,
-giving 111,738,554 active trainable parameters in total. The core includes all
-three common, six cross-modal, and three memory Transformer stacks. The EMA
-prototype bank is a non-trainable buffer and is therefore not included in the
-parameter count.
+`EmoUID.parameter_report()` separates total and trainable parameter counts for
+the language encoder and the Emo-UID core.
 
 ## Tensor conventions
 

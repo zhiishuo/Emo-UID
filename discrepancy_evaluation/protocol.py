@@ -105,7 +105,7 @@ def json_bytes(value):
 
 
 def publish(directory, files):
-    # Never overwrite a previous release or leave a partially published directory.
+    # Stage all files before moving them to a new output directory.
     import os
     import shutil
     import tempfile
@@ -113,12 +113,12 @@ def publish(directory, files):
     directory = Path(directory)
     if directory.exists():
         raise ValueError(f"output directory already exists: {directory}")
-    stage = Path(tempfile.mkdtemp(prefix=".zzs-protocol-", dir=directory.parent))
+    stage = Path(tempfile.mkdtemp(prefix=".protocol-", dir=directory.parent))
     try:
         for name, data in files.items():
             (stage / name).write_bytes(data)
         if directory.exists():
-            raise ValueError("output directory appeared during publication")
+            raise ValueError("output directory was created while staging files")
         os.rename(stage, directory)
     finally:
         if stage.exists():

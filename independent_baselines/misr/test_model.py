@@ -1,4 +1,4 @@
-"""Synthetic CPU engineering checks only; not scientific evaluation."""
+"""CPU tests for MISR with synthetic inputs."""
 import unittest
 import torch
 from torch.distributions import Normal, kl_divergence

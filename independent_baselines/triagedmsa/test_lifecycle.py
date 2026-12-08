@@ -1,4 +1,4 @@
-"""CPU-only lifecycle regression tests, not scientific results."""
+"""CPU regression tests for the APD lifecycle."""
 import unittest
 
 import torch

@@ -1,4 +1,4 @@
-"""Independent, equation-guided MISR; see METHOD_MAP.md for fidelity limits."""
+"""MISR model core; see METHOD_MAP.md for the equation map."""
 from dataclasses import dataclass
 from itertools import combinations
 import math

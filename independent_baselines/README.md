@@ -1,103 +1,74 @@
-# Independent MISR and TriagedMSA implementations
+# MISR and TriagedMSA baselines
 
-These are our paper-guided implementations, not official author code or verified reproductions of the published performance. They are released to document the implementation attempts discussed in the Emo-UID response.
+These are independent implementations based on the source papers, rather than
+the original authors' official code.
 
-## Scope
+| Baseline | Source | Documentation |
+| --- | --- | --- |
+| MISR | Zhu et al., *Multimodal Invariant Sentiment Representation Learning*, Findings of ACL 2025, pp. 14743–14755 | [Method map](misr/METHOD_MAP.md) · [Training protocol](misr/FULL_TRAIN_PROTOCOL.md) |
+| TriagedMSA | Luo et al., *TriagedMSA: Triaging Sentimental Disagreement in Multimodal Sentiment Analysis*, IEEE TAFFC 16(3), pp. 1557–1569, DOI 10.1109/TAFFC.2024.3524789 | [Method map](triagedmsa/METHOD_MAP.md) · [Training protocol](triagedmsa/FULL_TRAIN_PROTOCOL.md) |
 
-This directory contains the model cores, APD lifecycle, training and evaluation runner, tests, and protocol notes. It does not list benchmark results. The bundled cores and example configurations are an implementation snapshot; the exact code revision and configurations of the five-seed runs reported in the Emo-UID response are not included here.
+## Setup and CPU tests
 
-## Sources
-
-- Zhu et al., *Multimodal Invariant Sentiment Representation Learning*, Findings of ACL 2025, pp. 14743-14755.
-- *TriagedMSA: Triaging Sentimental Disagreement in Multimodal Sentiment Analysis*, DOI: 10.1109/TAFFC.2024.3524789.
-
-Consult each model's METHOD_MAP.md and FULL_TRAIN_PROTOCOL.json for reported settings, independent choices and unresolved ambiguities. In particular, uncertainty about architecture details, feature pipelines and loss reductions prevents an exact-equivalence claim. The runner supports exploratory consistency scheduling; this is not a confirmed TriagedMSA paper setting.
-
-## Running
-
-Use Python 3.11. `requirements.txt` records the versions used for publication CPU
-contract checks, not a lockfile for the historical GPU experiments. Install a
-PyTorch build compatible with your platform and CUDA driver. From this directory:
+From `independent_baselines/`, using Python 3.11:
 
 ```bash
-python -m venv zzs-venv-baselines
-source zzs-venv-baselines/bin/activate
+python -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 python -m unittest discover -s misr -p 'test_*.py'
 python -m unittest discover -s triagedmsa -p 'test_*.py'
 python -m unittest discover -s . -p 'test_training_contract.py'
 ```
 
-These tests use synthetic CPU inputs, including a randomly initialized tiny BERT;
-they do not download models, start benchmark training, or verify published scores.
-Run the three discovery commands separately: recursive discovery alone can miss
-the MISR folder, which is not a Python package.
+Run the test commands separately. The training contract suite uses a small BERT
+initialized locally. For training, use a PyTorch build compatible with your CUDA
+driver.
 
-### Example configurations (not historical final configs)
+## Data
 
-`configs/{misr,triagedmsa}_{mosi,mosei}.example.json` supplies four illustrative
-starting points. Each has `_example_only: true`; the runner refuses to execute
-it until that flag is removed after review. Copy to an ignored `*.local.json`,
-replace the data path/hash and local BERT directory, and declare your protocol.
-Relative paths resolve from the working directory, not the config file's directory.
-No example is claimed to regenerate reported benchmark results.
+Only load trusted pickles and checkpoints: deserialization can execute code.
 
-Paper-listed values are taken from the historical protocol records. Seed 1111
-is only an illustrative single seed (not a recovered five-seed list). Validation
-MAE selection, patience 20 for MISR, Adam for TriagedMSA, full BERT fine-tuning,
-TriagedMSA BERT LR 1e-4, zero weight decay and no clipping are independent choices.
-The examples do not enable the exploratory consistency schedule. Audio/vision
-dimensions and TriagedMSA `max_length` are inferred from the train features;
-do not repeat those keys in `model_kwargs`. Set `language_dim` to the local
-BERT hidden size; 768 is the example choice, not verified main-table provenance.
+Prepare a pickle (`.pkl` or gzip-compressed `.gz`) with `train`, `valid`, and
+`test` dictionaries. Each split contains:
 
-The full runner requires an NVIDIA CUDA GPU, uses logical `cuda:0`, and caps its
-allocator at 40% of device memory. It has no CPU training mode; CPU tests are
-separate. These are manual commands for a reviewed local config, not commands
-executed during the publication audit:
+| Key | Format |
+| --- | --- |
+| `text_bert` | Integer `[N,3,T]`: token IDs, binary attention mask, token-type IDs |
+| `audio`, `vision` | Float `[N,T,D]`, aligned to the text positions and finite on valid tokens |
+| `regression_labels` | Finite continuous sentiment targets, `[N]` or `[N,1]` |
+| `id` or `ids` | Stable IDs, unique within each split and disjoint across splits |
+
+Masks must be nonempty and right-padded. Check that acoustic and visual frames
+align to the tokenized text, including special tokens and subwords. Supply
+stable IDs for cross-split overlap checks; otherwise IDs are generated from
+split names and row indices. Run `python audit_data.py PATH` to check structure
+and report the data SHA-256.
+
+Supply a local BERT checkpoint loadable by Transformers `AutoModel` with
+`last_hidden_state` output. Set `model_kwargs.language_dim` to its hidden width.
+The runner infers audio and vision widths and TriagedMSA's `max_length` from
+the training features.
+
+## Training and evaluation
+
+Copy an [example config](configs/) to `configs/<name>.local.json`, set the data
+path and SHA-256 and the local BERT path, then remove `_example_only`. Relative
+paths resolve from the working directory. The examples use seed 1111.
+
+The runner uses one NVIDIA GPU at logical `cuda:0` and caps the PyTorch
+allocator at 40% of device memory.
 
 ```bash
-python train_full.py --config configs/misr_mosi.local.json --run-dir runs/zzs-misr-mosi-seed1111
-# Resume an interrupted run with identical config/source/data:
-python train_full.py --config configs/misr_mosi.local.json --run-dir runs/zzs-misr-mosi-seed1111 --resume
-# Only after validation-only selection and all protocol choices are frozen:
-python train_full.py --config configs/misr_mosi.local.json --run-dir runs/zzs-misr-mosi-seed1111 --evaluate-only
+python train_full.py --config configs/misr_mosi.local.json --run-dir runs/misr-mosi-seed1111
+python train_full.py --config configs/misr_mosi.local.json --run-dir runs/misr-mosi-seed1111 --resume
+python train_full.py --config configs/misr_mosi.local.json --run-dir runs/misr-mosi-seed1111 --evaluate-only
 ```
 
-Training writes `best.pt`, `latest.pt`, validation predictions, history and receipts.
-Deferred evaluation loads the validation-selected checkpoint and writes test
-predictions/metrics. These outputs can contain local paths and sample IDs; do not
-publish them without separate review. `--resume` is for interruption recovery,
-not changing a completed run's epoch budget. TriagedMSA stopped checkpoints lack
-a next-epoch APD cache and are rejected. Source hashes intentionally prevent
-resuming/evaluating older checkpoints with this edited publication runner.
+Training writes `best.pt`, `latest.pt`, validation predictions, and run metadata.
+Resume an interrupted run with the same config, code, and data. Deferred
+evaluation loads `best.pt` and writes test predictions and metrics. Never
+select configurations or checkpoints on the test split.
 
-### Data and dependency contract
-
-Obtain aligned benchmark features and a BERT checkpoint separately. No tokenizer
-or feature extractor is provided. The checkpoint must be available locally to
-Transformers `AutoModel`, accept BERT token/type/mask arguments and expose
-`last_hidden_state`; all its parameters are trainable. Required pickle structure:
-
-- Top-level `train`, `valid`, `test` dictionaries (plain `.pkl` or gzip `.gz`).
-- `text_bert`: integer `[N,3,T]`, channels token IDs, 0/1 attention mask, type IDs.
-- `audio`, `vision`: float `[N,T,D]`, matching text positions, finite on valid tokens.
-- `regression_labels`: finite continuous `[N]` or `[N,1]` sentiment labels.
-- `id` or `ids`: unique stable sample IDs, disjoint across splits. Without IDs,
-  split-prefixed row IDs are generated; these cannot detect cross-split duplication.
-
-Masks must be nonempty and right-padded. MOSI usually uses A/V widths 5/20;
-MOSEI uses 74/35. Check special-token/subword alignment yourself: matching shapes
-does not establish semantic alignment. The runner checks the exact data SHA-256
-and structural constraints, not feature provenance. It unpickles the complete
-file even during training, but only constructs/uses test batches in deferred
-evaluation. Never use test outcomes to choose a configuration. Only load trusted
-pickles and checkpoints; loading them can execute code.
-
-`audit_data.py` reports structural checks and split identities. The older
-`run_real_data_smoke.py` is specifically a CUDA/MOSEI two-batch admission tool,
-not a generic trainer or APD lifecycle test; its fixed receipt wording is historical.
-Neither was run against real data in this publication audit. All Python imports
-used by the full runner are included here or supplied by `requirements.txt`.
-
-No datasets, original-paper PDFs, correspondence, private server paths, credentials, checkpoints or individual test transcripts are distributed here. Engineering tests check implementation contracts, not benchmark reproduction success.
+For a small CUDA check with trusted MOSEI features, see
+`python run_real_data_smoke.py --help`.

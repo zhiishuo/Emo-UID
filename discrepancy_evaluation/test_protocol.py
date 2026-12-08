@@ -1,4 +1,4 @@
-"""SYNTHETIC TEST FIXTURES ONLY. No historical samples or scientific results."""
+"""Tests for discrepancy grouping and evaluation with synthetic data."""
 
 import csv
 import io
@@ -18,8 +18,8 @@ ROOT = Path(__file__).resolve().parent
 
 class ProtocolTests(unittest.TestCase):
     def setUp(self):
-        # Keep all test-generated files inside the assigned toolkit directory.
-        self.temp = tempfile.TemporaryDirectory(prefix="zzs-synthetic-test-", dir=ROOT)
+        # Use a temporary directory for each test.
+        self.temp = tempfile.TemporaryDirectory(prefix="synthetic-test-", dir=ROOT)
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         self.source = self.root / "synthetic.csv"

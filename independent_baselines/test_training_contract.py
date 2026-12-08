@@ -102,7 +102,7 @@ class ContractTests(unittest.TestCase):
     def test_example_guard_precedes_output_creation_and_cuda(self):
         config = Path(__file__).parent/'configs/misr_mosi.example.json'
         with patch('sys.argv', ['train_full.py', '--config', str(config),
-                               '--run-dir', 'runs/zzs-must-not-be-created']), \
+                               '--run-dir', 'runs/example-guard']), \
              patch('train_full.Path.mkdir') as mkdir, \
              patch('train_full.torch.cuda.set_per_process_memory_fraction') as cuda:
             with self.assertRaisesRegex(ValueError, 'Example only'):

@@ -1,6 +1,6 @@
 {
   "_example_only": true,
-  "_note": "Illustrative independent setup only; not a final run configuration.",
+  "_note": "Set the data path, data SHA-256, and local BERT path before training.",
   "model": "triagedmsa",
   "dataset": "MOSI",
   "data": "data/mosi_aligned.pkl.gz",

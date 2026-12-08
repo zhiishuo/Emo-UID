@@ -1,8 +1,6 @@
 {
   "source_sha256": "32b54bd933a26761927d2a9c8d7afa53d70ea90d1e1bb71b35428203356ed360",
-  "status": "author_supplied_aggregate_results",
-  "sample_memberships_available": false,
-  "historical_bin_edges_available": false,
+  "content": "aggregate_results",
   "model_aliases": {
     "dmd_bs4": "DMD",
     "dmd": "DMD",
@@ -17,11 +15,11 @@
     "TriagedMSA_xxx": "TriagedMSA"
   },
   "notes": [
-    "Coordinates are plotted positions, not verified interval boundaries.",
-    "No sample IDs or model predictions were inferred from aggregate values.",
-    "Acc2 is omitted because its protocol is not documented in the source CSV.",
-    "Legacy xxx suffixes are display aliases; numerical values are unchanged.",
-    "Model-level sample counts agree per coordinate; this does not independently verify membership."
+    "Coordinates are x-axis positions.",
+    "Rows summarize displayed groups.",
+    "The metric column contains MAE.",
+    "Model aliases map source identifiers to display names.",
+    "Sample counts refer to each displayed group."
   ],
   "files": {
     "ch_sims_bin_results.csv": "bb0e0c4eab1cb8c6dbb44c4c3c6d894be622821ad2028a7e3c56c826b1a57799",

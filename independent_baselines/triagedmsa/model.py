@@ -1,7 +1,4 @@
-"""Independent, interpretation-bounded TriagedMSA; see METHOD_MAP.md.
-
-No dataset access, optimizer, BERT wrapper, or automatic APD state mutation.
-"""
+"""TriagedMSA model core; see METHOD_MAP.md for the equation map."""
 import math
 
 import torch
@@ -136,11 +133,7 @@ class APD(nn.Module):
 
     @torch.no_grad()
     def set_references(self, fused, labels, *, source_split):
-        """Replace using one complete train-only snapshot, never a mixed-split batch.
-
-        Caller must enforce provenance and full training coverage. Nothing here can
-        infer whether a caller has falsely tagged validation/test samples as train.
-        """
+        """Set class references from one complete snapshot of the training split."""
         if not self.training or source_split != 'train':
             raise RuntimeError('APD reference mutation requires training mode and source_split=train')
         if fused.ndim != 2 or fused.shape[1:] != self.positive.shape or labels.shape != fused.shape[:1]:
@@ -157,7 +150,7 @@ class APD(nn.Module):
 
     @staticmethod
     def smooth_targets(previous, raw, epoch):
-        """Literal Eq. 21, not Algorithm 1; parent owns sample-ID history."""
+        """Apply Eq. 21 to targets aligned by sample ID."""
         if not isinstance(epoch, int) or epoch < 1:
             raise ValueError('epoch must be a positive integer')
         if not torch.isfinite(raw).all() or not ((raw == -1) | (raw == 1)).all():

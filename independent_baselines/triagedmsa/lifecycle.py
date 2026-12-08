@@ -1,7 +1,6 @@
-"""Train-only, epoch-boundary APD refresh; independent timing interpretation.
+"""Train-only APD refresh between epochs.
 
-The runner owns preprocessing, optimization and checkpoint selection. Never run
-an optimizer concurrently with refresh. ``batches`` is a re-iterable or a factory
+Keep weights fixed throughout the refresh. ``batches`` is a re-iterable or a factory
 returning (stable_ids, payload) batches; ``forward(core, payload)`` must only do a
 forward pass and return the normal model output. It must not change weights,
 buffers, modes or data. Use deterministic, unaugmented train inputs for both
@@ -75,9 +74,8 @@ def refresh_apd_cache(core, batches, forward, *, cache, train_labels,
 First pass collects every train ID's fused feature. Then Eq.15/16 references
 are installed once. Second pass maps every train sample using the same frozen
 model and the new references; Eq.21 generates targets for completed_epoch + 1.
-Batch order may differ; duplicate/missing/foreign IDs fail. A one-shot iterator
-fails second-pass coverage and rolls back. No validation/test refresh is allowed.
-The explicit split tag cannot detect dishonestly tagged data: runner owns IDs.
+Supply a fresh iteration over the complete training split on each pass.
+Batch order may differ between passes.
 """
     if source_split != 'train':
         raise ValueError('APD refresh is train-only')
@@ -153,9 +151,9 @@ def refresh_apd(core, forward_batches, train_ids, previous_targets, next_epoch,
                 *, source_split='train'):
     """Runner adapter: callback yields (CPU long IDs, output, CPU float labels).
 
-Returns a CPU target tensor in train_ids order. Parent must freeze external BERT
-and preprocessing across both calls, restore their modes afterwards, and persist
-targets plus epoch and IDs. next_epoch=2 follows training epoch one with zeros.
+Returns a CPU target tensor in train_ids order. Keep external BERT and
+preprocessing fixed across both calls, restore their modes afterward,
+and save targets with epoch and IDs. next_epoch=2 follows training epoch one with zeros.
 The callback is invoked exactly twice on success, in eval/no-grad mode, with new
 references installed between invocations. Outputs need fused and shared keys.
 """

@@ -1,4 +1,4 @@
-"""Synthetic CPU engineering tests, not benchmark evidence."""
+"""CPU tests for TriagedMSA with synthetic inputs."""
 import io
 import unittest
 
