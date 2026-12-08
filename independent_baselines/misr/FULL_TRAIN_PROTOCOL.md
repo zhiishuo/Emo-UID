@@ -1,8 +1,8 @@
 # MISR Full-Training Protocol Audit
 
 > Historical source/protocol audit, not a final runnable configuration or current
-> run-status report. See `../README.md` for the terminal unsuccessful reproduction
-> outcome and `../configs/` for explicitly illustrative public configurations.
+> run-status report. See `../README.md` for scope and `../configs/` for
+> explicitly illustrative public configurations.
 
 ## Status and provenance
 

@@ -1,6 +1,6 @@
 {
   "_example_only": true,
-  "_note": "Illustrative independent setup only; NOT a final historical run configuration or successful reproduction.",
+  "_note": "Illustrative independent setup only; not a final run configuration.",
   "model": "misr",
   "dataset": "MOSI",
   "data": "data/mosi_aligned.pkl.gz",
